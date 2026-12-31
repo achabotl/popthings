@@ -719,6 +719,10 @@ class ThingsNote(ThingsObject):
     type = "note"
 
 
+class TemplateError(ValueError):
+    """The TaskPaper document cannot be imported as a Things project."""
+
+
 def find_and_replace_placeholders(text, symbol=PLACEHOLDER_SYMBOL):
     """
     Find and replace placeholders in text.
@@ -749,6 +753,8 @@ def find_and_replace_placeholders(text, symbol=PLACEHOLDER_SYMBOL):
 
     """
     lines = text.splitlines()
+    if len(lines) < 2:
+        return text
     placeholder_line = lines[1].strip()
     if not placeholder_line.startswith(symbol):
         # Text without placeholders
@@ -780,6 +786,13 @@ def things_objects_from_taskpaper_tree(tree):
     """
     things_nodes = []
     for tp_node in tree.flatten():
+        if not things_nodes and not ThingsObject.is_project(tp_node):
+            if not tp_node.line.strip():
+                continue
+            raise TemplateError(
+                "Start the template with a TaskPaper project such as 'Trip:'. "
+                "A line starting with '- ' is a task."
+            )
         things_obj = ThingsObject.from_tp_node(tp_node)
         if things_obj.is_project(tp_node):
             # Add as top-level item in the list of things_nodes
@@ -823,6 +836,11 @@ def build_taskpaper_document_tree(text):
     root = TPNode("", "", -1, type="root")
     previous_node = root
     for node in nodes:
+        if not node.line.strip():
+            # Keep paragraph breaks in notes without making a blank line
+            # the parent of the next indented task or heading.
+            previous_node.add_child(node)
+            continue
         if node.indent == previous_node.indent:
             log.debug(
                 "Adding {node} to {previous_node.parent}".format(
@@ -962,6 +980,10 @@ def taskpaper_to_things(text):
 
     """
     things_json = taskpaper_template_to_things_json(text)
+    if not things_json:
+        raise TemplateError(
+            "The template is empty. Add a TaskPaper project such as 'Trip:'."
+        )
     url = build_things_url(things_json)
     webbrowser.open(url)
 
@@ -970,7 +992,10 @@ def cli():
     logging.basicConfig(level=logging.WARNING)
     template = get_document(sys.platform)
     template = find_and_replace_placeholders(template)
-    taskpaper_to_things(template)
+    try:
+        taskpaper_to_things(template)
+    except TemplateError as error:
+        sys.exit(str(error))
 
 
 if __name__ == "__main__":

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Explain the required TaskPaper project syntax when a template starts with
+  a task. Preserve the nesting of headings and tasks across blank lines.
+- Allow one-line templates without a placeholder line and avoid opening
+  Things for an empty document.
+
 ## [1.2.0] - 2026-07-24
 
 ### Changed

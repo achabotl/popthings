@@ -109,6 +109,29 @@ are any.
 ![](img/ipad-run-from-pythonista.gif)
 
 
+## Importing a project from OmniFocus
+
+Some [OmniFocus TaskPaper exports](https://support.omnigroup.com/omnifocus-taskpaper-reference/)
+start with a task such as `- Trip @parallel(true) @autodone(false)`.
+Popthings needs a project first. Change the first line to `Trip:`, keeping
+any tags you want after the colon. Use the same syntax for groups that
+should become headings, especially when the tasks below them have their
+own notes or deadlines.
+
+```taskpaper
+Trip:
+	Packing:
+		- Boots
+			Check size
+
+		- Jacket @due(2026-03-10)
+	Travel:
+		- Check in
+```
+
+Use tabs for indentation. Keeping `- Packing` would make Boots and Jacket
+checklist items of Packing. Checklist items only carry their titles.
+
 ## Known limitations
 
 - The TaskPaper file must start with a project.
